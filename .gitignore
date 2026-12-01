@@ -54,8 +54,18 @@ dkms.conf
 # debug information files
 *.dwo
 
+# Ficheros de análisis y depuración
+callgrind.out*
+vgcore.*
+
+# Datasets pesados (mantener solo los pequeños de src/tests/)
+XVPCA.csv
+*.bin
+
 # Pràctica SO2
 data/XVPCA.csv
 secuencial
+paralelo
+prodcons
 concurrent*
 callgrind.out*

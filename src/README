@@ -1,0 +1,52 @@
+========================================================================
+P4. PROYECTO DE PROGRAMACIÓN CONCURRENTE - VERSIÓN SECUENCIAL (SEMANA 12)
+Sistemas Operativos 2 - Universitat de Barcelona
+Autores: Miguel Ángel Caballero García, Ferran Fuentes Coll
+========================================================================
+
+1. ESTRUCTURA DE ARCHIVOS
+-------------------------
+- secuencial.c            : Programa principal (flujo secuencial).
+- params.c / params.h     : Validación de argumentos de entrada.
+- catalogo.c / catalogo.h : Carga, gestión y liberación del catálogo de estaciones/contaminantes.
+- csv_functions.c / .h    : Separación de campos CSV y parseo estricto de enteros y decimales.
+- fichero_datos.c / .h    : Lectura línea a línea del fichero de medidas y actualización de extremos.
+- impresion_resultado.c/.h: Formateo e impresión de la tabla de resultados en salida estándar (TSV).
+- Makefile                : Reglas de compilación y limpieza.
+
+2. INSTRUCCIONES DE COMPILACIÓN
+-------------------------------
+Desde el directorio `src/`, ejecutar alguno de los siguientes objetivos:
+
+- Compilación estándar con optimización (-O2):
+  $ make
+  (o bien: $ make all)
+
+- Compilación con símbolos de depuración para Valgrind (-O2 -g):
+  $ make debug
+
+- Limpieza de ejecutables, objetos y volcados de Callgrind:
+  $ make clean
+
+3. INSTRUCCIONES DE EJECUCIÓN
+-----------------------------
+El binario `secuencial` recibe exactamente dos argumentos: la ruta al fichero
+de catálogo y la ruta al fichero de medidas CSV:
+
+  $ ./secuencial <ruta_catalogo.csv> <ruta_medidas.csv>
+
+Ejemplo de ejecución (asumiendo los datos en `../data/`):
+  $ ./secuencial ../data/catalogo.csv ../data/XVPCA_small.csv
+
+Para medir tiempos de ejecución sin mostrar la tabla por pantalla:
+  $ /usr/bin/time -f "real=%e user=%U sys=%S" ./secuencial ../data/catalogo.csv ../data/XVPCA.csv > /dev/null
+
+4. ANÁLISIS CON VALGRIND (CALLGRIND Y MEMCHECK)
+-----------------------------------------------
+Tras compilar con `make debug`:
+
+- Perfilado de instrucciones (Callgrind):
+  $ valgrind --tool=callgrind --callgrind-out-file=callgrind.out ./secuencial ../data/catalogo.csv ../data/XVPCA_small.csv > /dev/null
+
+- Comprobación de fugas y errores de memoria (Memcheck):
+  $ valgrind --tool=memcheck --leak-check=full ./secuencial ../data/catalogo.csv ../data/XVPCA_small.csv > /dev/null
