@@ -1,6 +1,72 @@
 #include "csv_functions.h"
+#include <errno.h>
+#include <limits.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+static bool es_digito(char c) {
+    return c >= '0' && c <= '9';
+}
+
+static bool es_entero_decimal(const char *str) {
+    const char *ptr = str;
+
+    if (*ptr == '+' || *ptr == '-') {
+        ptr++;
+    }
+
+    if (!es_digito(*ptr)) {
+        return false;
+    }
+
+    while (es_digito(*ptr)) {
+        ptr++;
+    }
+
+    return *ptr == '\0';
+}
+
+static bool es_numero_decimal(const char *str) {
+    const char *ptr = str;
+    bool tiene_digitos = false;
+
+    if (*ptr == '+' || *ptr == '-') {
+        ptr++;
+    }
+
+    while (es_digito(*ptr)) {
+        tiene_digitos = true;
+        ptr++;
+    }
+
+    if (*ptr == '.') {
+        ptr++;
+        while (es_digito(*ptr)) {
+            tiene_digitos = true;
+            ptr++;
+        }
+    }
+
+    if (!tiene_digitos) {
+        return false;
+    }
+
+    if (*ptr == 'e' || *ptr == 'E') {
+        ptr++;
+        if (*ptr == '+' || *ptr == '-') {
+            ptr++;
+        }
+        if (!es_digito(*ptr)) {
+            return false;
+        }
+        while (es_digito(*ptr)) {
+            ptr++;
+        }
+    }
+
+    return *ptr == '\0';
+}
 
 void limpiar_salto_linea(char *linea) {
     size_t len = strlen(linea);
@@ -30,15 +96,17 @@ int separar_columnas_csv(char *linea, char **campos, int max_cols) {
     return count;
 }
 
-// Convierte una cadena a número entero validando que no haya caracteres basura detrás
+// Convierte una cadena decimal completa a int comprobando sus límites.
 bool parsear_entero_estricto(const char *str, int *resultado) {
-    if (str == NULL || *str == '\0') return false;
+    if (str == NULL || resultado == NULL || !es_entero_decimal(str)) {
+        return false;
+    }
 
+    errno = 0;
     char *endptr = NULL;
     long val = strtol(str, &endptr, 10);
 
-    // Si no leyó ningún dígito o sobraron letras detrás, falla
-    if (endptr == str || *endptr != '\0') {
+    if (errno == ERANGE || *endptr != '\0' || val < INT_MIN || val > INT_MAX) {
         return false;
     }
 
@@ -46,18 +114,17 @@ bool parsear_entero_estricto(const char *str, int *resultado) {
     return true;
 }
 
-// Convierte una cadena a número real (double) validando que no haya caracteres basura detrás (mètodo igual al anterior pero con resoltado double en vez de int)
+// Convierte una cadena decimal completa a un double finito y representable.
 bool parsear_double_estricto(const char *str, double *resultado) {
-    // Comprobar que el puntero no es nulo ni una cadena vacía
-    if (str == NULL || *str == '\0') {
+    if (str == NULL || resultado == NULL || !es_numero_decimal(str)) {
         return false;
     }
 
+    errno = 0;
     char *endptr = NULL;
     double val = strtod(str, &endptr);
 
-    // Si no leyó ningún dígito (endptr == str) o sobraron letras (*endptr != '\0'), falla
-    if (endptr == str || *endptr != '\0') {
+    if (errno == ERANGE || *endptr != '\0' || !isfinite(val)) {
         return false;
     }
 
