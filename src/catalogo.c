@@ -11,7 +11,15 @@ static bool validar_cabecera_catalogo(FILE *fp, const char *nombre_fichero) {
     char linea[MAX_LINEA];
 
     if (fgets(linea, sizeof(linea), fp) == NULL) {
+        if (ferror(fp)) {
+            fprintf(stderr, "Error al leer la cabecera del catálogo '%s'.\n", nombre_fichero);
+            return false;
+        }
         fprintf(stderr, "Error en '%s': el fichero de catálogo está vacío.\n", nombre_fichero);
+        return false;
+    }
+    if (ferror(fp)) {
+        fprintf(stderr, "Error al leer la cabecera del catálogo '%s'.\n", nombre_fichero);
         return false;
     }
     
@@ -118,6 +126,13 @@ SensorStats *cargar_catalogo(FILE *fp, const char *nombre_fichero, int *out_k) {
 
     while (fgets(linea, sizeof(linea), fp) != NULL) {
         num_linea++;
+        if (ferror(fp)) {
+            fprintf(stderr, "Error al leer el fichero de catálogo '%s' (línea %ld).\n",
+                    nombre_fichero, num_linea);
+            liberar_catalogo(catalogo, count);
+            return NULL;
+        }
+
         bool tiene_salto = (strchr(linea, '\n') != NULL);
         bool es_eof = (feof(fp) != 0);
 
@@ -141,6 +156,13 @@ SensorStats *cargar_catalogo(FILE *fp, const char *nombre_fichero, int *out_k) {
         }
 
         count++;
+    }
+
+    if (ferror(fp)) {
+        fprintf(stderr, "Error al leer el fichero de catálogo '%s' (línea %ld).\n",
+                nombre_fichero, num_linea + 1);
+        liberar_catalogo(catalogo, count);
+        return NULL;
     }
 
     *out_k = count;

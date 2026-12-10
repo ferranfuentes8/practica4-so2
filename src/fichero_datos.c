@@ -13,7 +13,17 @@ static bool validar_cabecera_datos(FILE *fp, const char *nombre_fichero) {
 
     // Comprobar que el fichero de datos no está vacío leyendo la línea 1
     if (fgets(linea, sizeof(linea), fp) == NULL) {
+        if (ferror(fp)) {
+            fprintf(stderr, "Error al leer la cabecera del fichero de datos '%s'.\n",
+                    nombre_fichero);
+            return false;
+        }
         fprintf(stderr, "Error en '%s': el fichero de datos está vacío.\n", nombre_fichero);
+        return false;
+    }
+    if (ferror(fp)) {
+        fprintf(stderr, "Error al leer la cabecera del fichero de datos '%s'.\n",
+                nombre_fichero);
         return false;
     }
 
@@ -182,6 +192,12 @@ bool procesar_fichero_datos(FILE *fp, const char *nombre_fichero, SensorStats *c
     // Leer el fichero de medidas línea a línea hasta llegar al final (EOF)
     while (fgets(linea, sizeof(linea), fp) != NULL) {
         num_linea++;
+        if (ferror(fp)) {
+            fprintf(stderr, "Error al leer el fichero de datos '%s' (línea %ld).\n",
+                    nombre_fichero, num_linea);
+            return false;
+        }
+
         bool tiene_salto = (strchr(linea, '\n') != NULL);
         bool es_eof = (feof(fp) != 0);
 
@@ -189,6 +205,12 @@ bool procesar_fichero_datos(FILE *fp, const char *nombre_fichero, SensorStats *c
         if (!procesar_linea_datos(linea, tiene_salto, es_eof, nombre_fichero, num_linea, catalogo, k)) {
             return false;
         }
+    }
+
+    if (ferror(fp)) {
+        fprintf(stderr, "Error al leer el fichero de datos '%s' (línea %ld).\n",
+                nombre_fichero, num_linea + 1);
+        return false;
     }
 
     return true;
