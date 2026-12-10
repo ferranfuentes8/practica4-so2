@@ -13,10 +13,10 @@ void limpiar_salto_linea(char *linea);
 // Al final de la ejecución, habrá cambiado las comas encontradas por el carácter \0
 int separar_columnas_csv(char *linea, char **campos, int max_cols);
 
-// Convierte una cadena a entero asegurando que toda la cadena sea numérica
+// Convierte un entero decimal completo, sin espacios y dentro del rango de int.
 bool parsear_entero_estricto(const char *str, int *resultado);
 
-// Convierte una cadena a número real (double) asegurando que toda la cadena sea numérica
+// Convierte notación decimal de base 10; rechaza valores no finitos y fuera de rango.
 bool parsear_double_estricto(const char *str, double *resultado);
 
 #endif

@@ -9,6 +9,7 @@ static bool es_digito(char c) {
     return c >= '0' && c <= '9';
 }
 
+// Acepta solo dígitos decimales con signo opcional y sin espacios.
 static bool es_entero_decimal(const char *str) {
     const char *ptr = str;
 
@@ -27,6 +28,7 @@ static bool es_entero_decimal(const char *str) {
     return *ptr == '\0';
 }
 
+// Acepta notación decimal de base 10 con signo y exponente opcionales.
 static bool es_numero_decimal(const char *str) {
     const char *ptr = str;
     bool tiene_digitos = false;

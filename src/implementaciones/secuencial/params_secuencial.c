@@ -1,4 +1,4 @@
-#include "params.h"
+#include "params_secuencial.h"
 #include <string.h>
 #include <errno.h>
 

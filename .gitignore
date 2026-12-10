@@ -64,8 +64,8 @@ XVPCA.csv
 
 # Pràctica SO2
 data/XVPCA.csv
-secuencial
-paralelo
-prodcons
+/src/secuencial
+/src/paralelo
+/src/prodcons
 concurrent*
 callgrind.out*

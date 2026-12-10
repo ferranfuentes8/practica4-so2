@@ -12,7 +12,7 @@ typedef struct {
     char *unidad;
 
     long lineas;         // Número de filas de este ID en el fichero de datos
-    long presentes;      // Medidas válidas (incluye 0 y negativos)
+    long presentes;      // Medidas no vacías (incluye 0 y negativos)
     long ausentes;       // Medidas vacías
 
     double min_val;

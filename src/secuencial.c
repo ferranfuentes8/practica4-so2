@@ -1,10 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
-#include "params.h"
+#include "params_secuencial.h"
 #include "catalogo.h"
-#include "csv_functions.h"
-#include "fichero_datos.h"
+#include "fichero_datos_secuencial.h"
 #include "impresion_resultado.h"
 
 int main(int argc, char *argv[]) {
@@ -27,7 +26,7 @@ int main(int argc, char *argv[]) {
     }
     
     // Fase 3: Leer y procesar el fichero de datos línea a línea
-    bool datos_ok = procesar_fichero_datos(fp_datos, argv[2], catalogo, k);
+    bool datos_ok = procesar_fichero_datos_secuencial(fp_datos, argv[2], catalogo, k);
     
     // Cerramos el descriptor de datos tanto si hubo error como si terminó correctamente
     fclose(fp_datos);

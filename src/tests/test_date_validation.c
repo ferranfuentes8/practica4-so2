@@ -1,5 +1,5 @@
-#include "../catalogo.h"
-#include "../fichero_datos.h"
+#include "../common/catalogo.h"
+#include "../implementaciones/secuencial/fichero_datos_secuencial.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -22,7 +22,7 @@ static bool procesa_fecha(const char *fecha, bool terminar_fila) {
     rewind(fp);
 
     SensorStats catalogo[1] = {0};
-    bool resultado = procesar_fichero_datos(fp, "fechas.csv", catalogo, 1);
+    bool resultado = procesar_fichero_datos_secuencial(fp, "fechas.csv", catalogo, 1);
     fclose(fp);
     return resultado;
 }
@@ -35,7 +35,7 @@ static bool procesa_cabecera_sin_salto(void) {
     rewind(fp);
 
     SensorStats catalogo[1] = {0};
-    bool resultado = procesar_fichero_datos(fp, "fechas.csv", catalogo, 1);
+    bool resultado = procesar_fichero_datos_secuencial(fp, "fechas.csv", catalogo, 1);
     fclose(fp);
     return resultado;
 }

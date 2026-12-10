@@ -1,6 +1,6 @@
 #define _GNU_SOURCE
-#include "../catalogo.h"
-#include "../fichero_datos.h"
+#include "../common/catalogo.h"
+#include "../implementaciones/secuencial/fichero_datos_secuencial.h"
 #include <assert.h>
 #include <errno.h>
 #include <stdio.h>
@@ -77,6 +77,35 @@ static void test_catalog_read_errors(void) {
     fclose(stream);
 }
 
+static void test_catalog_final_line_at_limit(void) {
+    static const char header[] = "ID,CODI_EOI,ESTACION,MAGNITUD,CONTAMINANTE,UNIDAD\n";
+    static const char suffix[] = ",Test,1,NO2,ug/m3";
+    char record[512];
+    int prefix_length = snprintf(record, sizeof(record), "0,");
+    assert(prefix_length == 2);
+    size_t suffix_length = sizeof(suffix) - 1;
+    size_t code_length = 511 - (size_t)prefix_length - suffix_length;
+
+    memset(record + (size_t)prefix_length, 'A', code_length);
+    memcpy(record + (size_t)prefix_length + code_length, suffix, suffix_length);
+    record[511] = '\0';
+
+    FILE *stream = tmpfile();
+    assert(stream != NULL);
+    fputs(header, stream);
+    assert(fwrite(record, 1, 511, stream) == 511);
+    rewind(stream);
+
+    int count = 0;
+    SensorStats *catalogo = cargar_catalogo(stream, "catalogo", &count);
+    assert(catalogo != NULL);
+    assert(count == 1);
+    assert(strlen(catalogo[0].codi_eoi) == code_length);
+
+    liberar_catalogo(catalogo, count);
+    fclose(stream);
+}
+
 static void test_data_read_errors(void) {
     static const char header[] =
         "ID,FECHA,H01,H02,H03,H04,H05,H06,H07,H08,H09,H10,H11,H12,"
@@ -96,24 +125,25 @@ static void test_data_read_errors(void) {
     SensorStats catalogo[1] = {0};
 
     FILE *stream = open_failing_stream(content, 0);
-    assert(!procesar_fichero_datos(stream, "datos", catalogo, 1));
+    assert(!procesar_fichero_datos_secuencial(stream, "datos", catalogo, 1));
     fclose(stream);
 
     stream = open_failing_stream(content, 5);
-    assert(!procesar_fichero_datos(stream, "datos", catalogo, 1));
+    assert(!procesar_fichero_datos_secuencial(stream, "datos", catalogo, 1));
     fclose(stream);
 
     stream = open_failing_stream(content, strlen(header) + 5);
-    assert(!procesar_fichero_datos(stream, "datos", catalogo, 1));
+    assert(!procesar_fichero_datos_secuencial(stream, "datos", catalogo, 1));
     fclose(stream);
 
     stream = open_failing_stream(content, strlen(content));
-    assert(!procesar_fichero_datos(stream, "datos", catalogo, 1));
+    assert(!procesar_fichero_datos_secuencial(stream, "datos", catalogo, 1));
     fclose(stream);
 }
 
 int main(void) {
     test_catalog_read_errors();
+    test_catalog_final_line_at_limit();
     test_data_read_errors();
     return 0;
 }

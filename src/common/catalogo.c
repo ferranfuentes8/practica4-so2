@@ -6,7 +6,7 @@
 
 #define COLS_CATALOGO 6
 
-// Función interna: Lee y valida la cabecera del catálogo
+// Lee y valida la cabecera del catálogo.
 static bool validar_cabecera_catalogo(FILE *fp, const char *nombre_fichero) {
     char linea[MAX_LINEA];
 
@@ -23,11 +23,18 @@ static bool validar_cabecera_catalogo(FILE *fp, const char *nombre_fichero) {
         return false;
     }
     
-    // Si no se encuentra ningún salto de línia y además no hemos llegado al final del fichero (feof) entonces forzosamente
-    // fgets se ha vsito forzada a cortar la línia a los 511 bytes a pesar de esta ser más larga.
     if (strchr(linea, '\n') == NULL && !feof(fp)) {
-        fprintf(stderr, "Error en '%s' (línea 1): la cabecera supera los 511 bytes.\n", nombre_fichero);
-        return false;
+        // El byte de avance distingue una última línea de 511 bytes de una más larga.
+        int siguiente = fgetc(fp);
+        if (ferror(fp)) {
+            fprintf(stderr, "Error al leer la cabecera del catálogo '%s'.\n", nombre_fichero);
+            return false;
+        }
+        if (siguiente != EOF) {
+            fprintf(stderr, "Error en '%s' (línea 1): la cabecera supera los 511 bytes.\n",
+                    nombre_fichero);
+            return false;
+        }
     }
 
     limpiar_salto_linea(linea);
@@ -53,7 +60,7 @@ static bool validar_cabecera_catalogo(FILE *fp, const char *nombre_fichero) {
     return true;
 }
 
-// Función interna: Valida una línea de datos del catálogo y rellena el struct destino
+// Valida una fila y reserva sus campos de texto; la última puede terminar en EOF sin '\n'.
 static bool procesar_linea_catalogo(char *linea, bool tiene_salto, bool es_eof,
                                     const char *nombre_fichero, long num_linea,
                                     int id_esperado, SensorStats *sensor_destino) {
@@ -135,6 +142,17 @@ SensorStats *cargar_catalogo(FILE *fp, const char *nombre_fichero, int *out_k) {
 
         bool tiene_salto = (strchr(linea, '\n') != NULL);
         bool es_eof = (feof(fp) != 0);
+        if (!tiene_salto && !es_eof) {
+            // Una última línea de 511 bytes puede no haber activado aún el indicador EOF.
+            int siguiente = fgetc(fp);
+            if (ferror(fp)) {
+                fprintf(stderr, "Error al leer el fichero de catálogo '%s' (línea %ld).\n",
+                        nombre_fichero, num_linea);
+                liberar_catalogo(catalogo, count);
+                return NULL;
+            }
+            es_eof = (siguiente == EOF);
+        }
 
         if (count >= capacidad) {
             int nueva_cap = capacidad * 2;
