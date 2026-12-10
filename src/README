@@ -6,13 +6,18 @@ Autores: Miguel Ángel Caballero García, Ferran Fuentes Coll
 
 1. ESTRUCTURA DE ARCHIVOS
 -------------------------
-- secuencial.c            : Programa principal (flujo secuencial).
-- params.c / params.h     : Validación de argumentos de entrada.
-- catalogo.c / catalogo.h : Carga, gestión y liberación del catálogo de estaciones/contaminantes.
-- csv_functions.c / .h    : Separación de campos CSV y parseo estricto de enteros y decimales.
-- fichero_datos.c / .h    : Lectura línea a línea del fichero de medidas y actualización de extremos.
-- impresion_resultado.c/.h: Formateo e impresión de la tabla de resultados en salida estándar (TSV).
-- Makefile                : Reglas de compilación y limpieza.
+- secuencial.c                    : Punto de entrada de la versión secuencial.
+- implementaciones/secuencial/params_secuencial.* : Validación de argumentos y apertura de ficheros.
+- implementaciones/secuencial/fichero_datos_secuencial.* : Recorrido secuencial del fichero de medidas.
+- common/catalogo.*               : Carga del catálogo y estructura de resultados.
+- common/csv_functions.*          : Separación CSV y conversión estricta de campos.
+- common/fichero_datos.*           : Lectura y validación común de líneas y cabecera.
+- common/procesamiento_fila.*      : Análisis privado de filas y acumulación de resultados.
+- common/impresion_resultado.*     : Impresión TSV.
+- tests/                           : Pruebas unitarias de conversión, fechas, agregación y errores de lectura.
+- implementaciones/paralelo/       : Módulos específicos de la futura versión paralela.
+- implementaciones/prodcons/       : Módulos específicos de la futura versión productor-consumidor.
+- Makefile                         : Reglas de compilación y limpieza.
 
 2. INSTRUCCIONES DE COMPILACIÓN
 -------------------------------
