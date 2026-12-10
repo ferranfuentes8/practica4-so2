@@ -65,14 +65,12 @@ static bool validar_cabecera_datos(FILE *fp, const char *nombre_fichero) {
     return true;
 }
 
-// Función interna 2: Comprueba de forma básica que la fecha tenga formato AAAA-MM-DD
+// Función interna 2: Valida una fecha real con formato AAAA-MM-DD.
 static bool validar_formato_fecha(const char *fecha) {
-    // La cadena debe medir exactamente 10 caracteres y tener guiones en las posiciones 4 y 7
     if (strlen(fecha) != 10 || fecha[4] != '-' || fecha[7] != '-') {
         return false;
     }
 
-    // Verificar que el resto de posiciones son dígitos numéricos
     for (int i = 0; i < 10; i++) {
         if (i == 4 || i == 7) continue;
         if (fecha[i] < '0' || fecha[i] > '9') {
@@ -80,7 +78,24 @@ static bool validar_formato_fecha(const char *fecha) {
         }
     }
 
-    return true;
+    int anio = (fecha[0] - '0') * 1000 + (fecha[1] - '0') * 100 +
+               (fecha[2] - '0') * 10 + (fecha[3] - '0');
+    int mes = (fecha[5] - '0') * 10 + (fecha[6] - '0');
+    int dia = (fecha[8] - '0') * 10 + (fecha[9] - '0');
+
+    if (anio == 0 || mes < 1 || mes > 12) {
+        return false;
+    }
+
+    static const int dias_por_mes[] = {31, 28, 31, 30, 31, 30,
+                                       31, 31, 30, 31, 30, 31};
+    int max_dias = dias_por_mes[mes - 1];
+    bool es_bisiesto = anio % 4 == 0 && (anio % 100 != 0 || anio % 400 == 0);
+    if (mes == 2 && es_bisiesto) {
+        max_dias++;
+    }
+
+    return dia >= 1 && dia <= max_dias;
 }
 
 // Función interna 3: Valida una línea de medidas completa y actualiza las
