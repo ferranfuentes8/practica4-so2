@@ -27,9 +27,15 @@ static bool validar_cabecera_datos(FILE *fp, const char *nombre_fichero) {
         return false;
     }
 
-    // Comprobar que la cabecera no desborda el búfer de 512 bytes (máx. 511 caracteres)
-    if (strchr(linea, '\n') == NULL && !feof(fp)) {
-        fprintf(stderr, "Error en '%s' (línea 1): la cabecera supera los 511 bytes.\n", nombre_fichero);
+    // La cabecera debe caber en el búfer y terminar con '\n'.
+    if (strchr(linea, '\n') == NULL) {
+        if (!feof(fp)) {
+            fprintf(stderr, "Error en '%s' (línea 1): la cabecera supera los 511 bytes.\n",
+                    nombre_fichero);
+        } else {
+            fprintf(stderr, "Error en '%s' (línea 1): la cabecera no termina con '\\n'.\n",
+                    nombre_fichero);
+        }
         return false;
     }
 
@@ -83,6 +89,7 @@ static bool validar_formato_fecha(const char *fecha) {
     int mes = (fecha[5] - '0') * 10 + (fecha[6] - '0');
     int dia = (fecha[8] - '0') * 10 + (fecha[9] - '0');
 
+    // El calendario gregoriano no tiene año cero.
     if (anio == 0 || mes < 1 || mes > 12) {
         return false;
     }
@@ -90,6 +97,7 @@ static bool validar_formato_fecha(const char *fecha) {
     static const int dias_por_mes[] = {31, 28, 31, 30, 31, 30,
                                        31, 31, 30, 31, 30, 31};
     int max_dias = dias_por_mes[mes - 1];
+    // Los años de siglo solo son bisiestos si también son divisibles por 400.
     bool es_bisiesto = anio % 4 == 0 && (anio % 100 != 0 || anio % 400 == 0);
     if (mes == 2 && es_bisiesto) {
         max_dias++;
@@ -103,10 +111,14 @@ static bool validar_formato_fecha(const char *fecha) {
 static bool procesar_linea_datos(char *linea, bool tiene_salto, bool es_eof,
                                  const char *nombre_fichero, long num_linea,
                                  SensorStats *catalogo, int k) {
-    // Comprobar que la línea no supera el límite de 511 bytes
-    if (!tiene_salto && !es_eof) {
-        fprintf(stderr, "Error en '%s' (línea %ld): la línea supera los 511 bytes.\n",
-                nombre_fichero, num_linea);
+    if (!tiene_salto) {
+        if (!es_eof) {
+            fprintf(stderr, "Error en '%s' (línea %ld): la línea supera los 511 bytes.\n",
+                    nombre_fichero, num_linea);
+        } else {
+            fprintf(stderr, "Error en '%s' (línea %ld): la línea no termina con '\\n'.\n",
+                    nombre_fichero, num_linea);
+        }
         return false;
     }
 
