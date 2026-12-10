@@ -5,7 +5,7 @@
 
 #define MAX_LINEA 512
 
-// Elimina los saltos de línea (\r) al final de una cadena
+// Elimina los caracteres de salto de línea (\n) al final de una cadena.
 void limpiar_salto_linea(char *linea);
 
 // Separa una línea CSV por comas SIN usar strtok (para no perder campos vacíos).
