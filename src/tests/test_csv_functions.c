@@ -1,7 +1,12 @@
+/*
+ * Pruebas unitarias de las conversiones numéricas estrictas: formatos válidos,
+ * límites de int, espacios, notación no decimal y valores double no representables.
+ */
 #include "../common/csv_functions.h"
 #include <assert.h>
 #include <limits.h>
 
+// Ejecuta un caso de conversión entera y comprueba tanto aceptación como resultado.
 static void comprobar_entero(const char *texto, bool esperado, int valor_esperado) {
     int valor = 0;
     bool valido = parsear_entero_estricto(texto, &valor);
@@ -12,6 +17,7 @@ static void comprobar_entero(const char *texto, bool esperado, int valor_esperad
     }
 }
 
+// Ejecuta un caso de conversión real; compara el valor solo para entradas válidas.
 static void comprobar_double(const char *texto, bool esperado, double valor_esperado) {
     double valor = 0.0;
     bool valido = parsear_double_estricto(texto, &valor);
@@ -23,6 +29,7 @@ static void comprobar_double(const char *texto, bool esperado, double valor_espe
 }
 
 int main(void) {
+    // Casos de frontera válidos y entradas que el conversor debe rechazar.
     comprobar_entero("0", true, 0);
     comprobar_entero("+42", true, 42);
     comprobar_entero("-17", true, -17);

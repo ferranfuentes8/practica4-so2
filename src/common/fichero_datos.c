@@ -1,8 +1,13 @@
+/*
+ * Lectura compartida del CSV de medidas. Comprueba límites y errores de flujo
+ * y valida la cabecera antes de que una implementación procese las filas.
+ */
 #include "fichero_datos.h"
 #include <string.h>
 
 #define COLS_DATOS 26
 
+// Lee una fila completa; EOF normal y cualquier lectura/formato incompleto tienen estados distintos.
 EstadoLecturaDatos leer_linea_datos(FILE *fp, const char *nombre_fichero,
                                     long num_linea, char linea[MAX_LINEA]) {
     if (fgets(linea, MAX_LINEA, fp) == NULL) {
@@ -41,6 +46,7 @@ EstadoLecturaDatos leer_linea_datos(FILE *fp, const char *nombre_fichero,
     return LECTURA_LINEA;
 }
 
+// Comprueba las 26 columnas de la cabecera y deja el flujo tras su salto de línea.
 bool validar_cabecera_datos(FILE *fp, const char *nombre_fichero) {
     char linea[MAX_LINEA];
     EstadoLecturaDatos estado = leer_linea_datos(fp, nombre_fichero, 1, linea);

@@ -4,21 +4,35 @@ CFLAGS = -Wall -Wextra -std=c11 -D_POSIX_C_SOURCE=200809L
 OPTFLAGS = -O2
 DBGFLAGS = -O2 -g
 
-TARGET = secuencial
 COMMON_SRCS = common/catalogo.c common/csv_functions.c common/fichero_datos.c \
               common/procesamiento_fila.c common/impresion_resultado.c
+# Cada ejecutable enlaza su punto de entrada y módulos propios con los comunes.
 SECUENCIAL_SRCS = secuencial.c implementaciones/secuencial/params_secuencial.c \
                   implementaciones/secuencial/fichero_datos_secuencial.c $(COMMON_SRCS)
+PARALELO_SRCS = paralelo.c implementaciones/paralelo/estado_paralelo.c \
+                implementaciones/paralelo/paralelo_workers.c \
+                implementaciones/paralelo/params_paralelo.c $(COMMON_SRCS)
 
-.PHONY: all debug clean
+# all construye las versiones independientes; debug recompila ambas con símbolos.
+.PHONY: all debug test clean
 
-all: $(TARGET)
+all: secuencial paralelo
 
-$(TARGET): $(SECUENCIAL_SRCS)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(OPTFLAGS) $(SECUENCIAL_SRCS) -o $(TARGET)
+test: all
+	CC="$(CC)" sh tests/run_tests.sh
 
-debug: $(SECUENCIAL_SRCS)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(DBGFLAGS) $(SECUENCIAL_SRCS) -o $(TARGET)
+secuencial: $(SECUENCIAL_SRCS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(OPTFLAGS) $(SECUENCIAL_SRCS) -o $@
+
+paralelo: $(PARALELO_SRCS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(OPTFLAGS) -Iimplementaciones/paralelo \
+		$(PARALELO_SRCS) -pthread -o $@
+
+debug:
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(DBGFLAGS) $(SECUENCIAL_SRCS) -o secuencial
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(DBGFLAGS) -Iimplementaciones/paralelo \
+		$(PARALELO_SRCS) -pthread -o paralelo
 
 clean:
-	rm -f $(TARGET) *.o common/*.o implementaciones/secuencial/*.o callgrind.out*
+	rm -f secuencial paralelo *.o common/*.o implementaciones/secuencial/*.o \
+		implementaciones/paralelo/*.o callgrind.out*

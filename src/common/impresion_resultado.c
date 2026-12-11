@@ -1,3 +1,7 @@
+/*
+ * Comprueba la consistencia de las estadísticas y escribe la tabla final
+ * en TSV por la salida estándar.
+ */
 #include "impresion_resultado.h"
 #include <stdio.h>
 

@@ -1,3 +1,7 @@
+/*
+ * Valida una fila de medidas y genera un resumen independiente del orden
+ * de lectura; ofrece además la operación para combinarlo con el catálogo.
+ */
 #include "procesamiento_fila.h"
 #include "csv_functions.h"
 #include <stdio.h>
@@ -40,6 +44,7 @@ static bool validar_formato_fecha(const char *fecha) {
     return dia >= 1 && dia <= max_dias;
 }
 
+// Valida las 26 columnas y calcula conteos y extremos diarios sin tocar el catálogo compartido.
 bool analizar_fila_datos(char *linea, const char *nombre_fichero,
                          long num_linea, int k, FilaAnalizada *resultado) {
     limpiar_salto_linea(linea);
@@ -65,6 +70,7 @@ bool analizar_fila_datos(char *linea, const char *nombre_fichero,
         return false;
     }
 
+    // El resumen es local: solo se copia al resultado cuando todos los campos son válidos.
     FilaAnalizada fila = {0};
     fila.id = id;
     strcpy(fila.fecha, fecha);
@@ -109,6 +115,7 @@ bool analizar_fila_datos(char *linea, const char *nombre_fichero,
     return true;
 }
 
+// Combina el resumen diario con los extremos globales y los contadores del sensor.
 void aplicar_fila_analizada(SensorStats *catalogo, const FilaAnalizada *fila) {
     SensorStats *sensor = &catalogo[fila->id];
 
@@ -122,7 +129,6 @@ void aplicar_fila_analizada(SensorStats *catalogo, const FilaAnalizada *fila) {
             strcpy(sensor->fecha_max, fila->fecha);
             sensor->hora_max = fila->hora_max;
         } else {
-            // Ante valores iguales, se conserva la fecha y la hora más tempranas.
             // Si el valor empata, conserva la fecha y la hora más tempranas, sin depender del orden de lectura.
             int cmp_min = strcmp(fila->fecha, sensor->fecha_min);
             if (fila->min_val < sensor->min_val ||

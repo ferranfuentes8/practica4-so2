@@ -1,3 +1,7 @@
+/*
+ * Implementa las operaciones CSV compartidas: limpieza de finales de línea,
+ * separación que conserva campos vacíos y conversiones numéricas estrictas.
+ */
 #include "csv_functions.h"
 #include <errno.h>
 #include <limits.h>
@@ -5,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Reconoce únicamente los dígitos ASCII usados por el formato de entrada.
 static bool es_digito(char c) {
     return c >= '0' && c <= '9';
 }
@@ -70,6 +75,7 @@ static bool es_numero_decimal(const char *str) {
     return *ptr == '\0';
 }
 
+// Elimina terminadores '\n' finales sin alterar el contenido restante.
 void limpiar_salto_linea(char *linea) {
     size_t len = strlen(linea);
     while (len > 0 && (linea[len - 1] == '\n')) {
@@ -77,6 +83,7 @@ void limpiar_salto_linea(char *linea) {
     }
 }
 
+// Sustituye delimitadores por NUL, conservando las columnas vacías entre comas consecutivas.
 int separar_columnas_csv(char *linea, char **campos, int max_cols) {
     int count = 0;
     char *ptr = linea;
@@ -98,7 +105,7 @@ int separar_columnas_csv(char *linea, char **campos, int max_cols) {
     return count;
 }
 
-// Convierte una cadena decimal completa a int comprobando sus límites.
+// Convierte una cadena decimal completa a int comprobando sintaxis y límites.
 bool parsear_entero_estricto(const char *str, int *resultado) {
     if (str == NULL || resultado == NULL || !es_entero_decimal(str)) {
         return false;

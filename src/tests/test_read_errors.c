@@ -1,3 +1,7 @@
+/*
+ * Inyecta errores de lectura en flujos FILE* para comprobar que catálogo
+ * y medidas no confunden un fallo de E/S con un EOF normal.
+ */
 #define _GNU_SOURCE
 #include "../common/catalogo.h"
 #include "../implementaciones/secuencial/fichero_datos_secuencial.h"
@@ -14,6 +18,7 @@ typedef struct {
     size_t offset;
 } failing_reader;
 
+// Simula una lectura que entrega los bytes previos a fail_at y luego falla con EIO.
 static ssize_t read_until_error(void *cookie, char *buffer, size_t size) {
     failing_reader *reader = cookie;
 
@@ -31,11 +36,13 @@ static ssize_t read_until_error(void *cookie, char *buffer, size_t size) {
     return (ssize_t)size;
 }
 
+// Libera el lector asociado al FILE* cuando fclose cierra el flujo simulado.
 static int close_reader(void *cookie) {
     free(cookie);
     return 0;
 }
 
+// Crea un FILE* sin buffering para que el punto de fallo ocurra en la lectura solicitada.
 static FILE *open_failing_stream(const char *content, size_t fail_at) {
     failing_reader *reader = malloc(sizeof(*reader));
     assert(reader != NULL);
@@ -52,6 +59,7 @@ static FILE *open_failing_stream(const char *content, size_t fail_at) {
     return stream;
 }
 
+// Comprueba errores al leer la cabecera y distintas posiciones del catálogo.
 static void test_catalog_read_errors(void) {
     static const char header[] = "ID,CODI_EOI,ESTACION,MAGNITUD,CONTAMINANTE,UNIDAD\n";
     static const char record[] = "0,0001,Test,1,NO2,ug/m3\n";
@@ -77,6 +85,7 @@ static void test_catalog_read_errors(void) {
     fclose(stream);
 }
 
+// Asegura que una última fila válida de 511 bytes sin '\n' se acepte.
 static void test_catalog_final_line_at_limit(void) {
     static const char header[] = "ID,CODI_EOI,ESTACION,MAGNITUD,CONTAMINANTE,UNIDAD\n";
     static const char suffix[] = ",Test,1,NO2,ug/m3";
@@ -106,6 +115,7 @@ static void test_catalog_final_line_at_limit(void) {
     fclose(stream);
 }
 
+// Comprueba errores al validar la cabecera y al recorrer filas de medidas.
 static void test_data_read_errors(void) {
     static const char header[] =
         "ID,FECHA,H01,H02,H03,H04,H05,H06,H07,H08,H09,H10,H11,H12,"
