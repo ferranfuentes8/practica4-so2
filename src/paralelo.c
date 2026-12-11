@@ -118,7 +118,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Fase 6: esperar a cada hilo antes de consultar o imprimir el catálogo.
+    // Fase 6: esperar a cada hilo; después del join ya no hay escritores concurrentes.
     bool correcto = creados == hilos;
     bool todos_terminaron = true;
     for (int i = 0; i < creados; i++) {
@@ -143,6 +143,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    // La impresión es secuencial y no necesita mutex porque todos los hilos ya terminaron.
     // No publicar resultados parciales si falló la lectura, el análisis o un hilo.
     if (!correcto) {
         fprintf(stderr, "El procesamiento paralelo no pudo completarse.\n");

@@ -21,7 +21,7 @@ void *trabajador_paralelo(void *argumento) {
 
         for (int i = 0; i < filas_leidas; i++) {
             FilaAnalizada fila;
-            // analizar_fila_datos modifica el texto, que solo pertenece a este trabajador.
+            // Aquí no se mantiene ningún mutex: texto y resumen son privados del trabajador.
             if (!analizar_fila_datos(trabajador->bloque[i].texto,
                                      trabajador->estado->nombre_fichero,
                                      trabajador->bloque[i].numero_linea,
@@ -30,6 +30,7 @@ void *trabajador_paralelo(void *argumento) {
                 return trabajador;
             }
 
+            // Esta operación adquiere y libera mutex_resultados internamente.
             if (!acumular_fila_paralela(trabajador->estado, &fila)) {
                 return trabajador;
             }

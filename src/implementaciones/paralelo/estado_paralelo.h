@@ -2,6 +2,8 @@
  * Estado compartido y operaciones sincronizadas de paralelo. Los trabajadores
  * usan estas funciones para reservar bloques y acumular resultados sin manejar
  * directamente los mutex ni el estado mutable protegido.
+ * El flujo normal es lectura (mutex_lectura), análisis privado sin mutex y
+ * acumulación (mutex_resultados); nunca se mantienen los dos mutex a la vez.
  */
 #ifndef ESTADO_PARALELO_H
 #define ESTADO_PARALELO_H
