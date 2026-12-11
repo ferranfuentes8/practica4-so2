@@ -1,0 +1,34 @@
+#include "paralelo_workers.h"
+#include "procesamiento_fila.h"
+
+void *trabajador_paralelo(void *argumento) {
+    ArgumentosTrabajador *trabajador = argumento;
+
+    // Repite la secuencia del enunciado: tomar bloque, analizar en privado y acumular.
+    while (true) {
+        int filas_leidas = 0;
+        if (!leer_bloque_paralelo(trabajador->estado, trabajador->bloque,
+                                  trabajador->capacidad_bloque, &filas_leidas)) {
+            return trabajador;
+        }
+        if (filas_leidas == 0) {
+            return NULL;
+        }
+
+        for (int i = 0; i < filas_leidas; i++) {
+            FilaAnalizada fila;
+            // analizar_fila_datos modifica el texto, que solo pertenece a este trabajador.
+            if (!analizar_fila_datos(trabajador->bloque[i].texto,
+                                     trabajador->estado->nombre_fichero,
+                                     trabajador->bloque[i].numero_linea,
+                                     trabajador->estado->cantidad_sensores, &fila)) {
+                marcar_error_paralelo(trabajador->estado);
+                return trabajador;
+            }
+
+            if (!acumular_fila_paralela(trabajador->estado, &fila)) {
+                return trabajador;
+            }
+        }
+    }
+}

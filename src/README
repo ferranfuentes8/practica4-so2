@@ -1,5 +1,5 @@
 ========================================================================
-P4. PROYECTO DE PROGRAMACIÓN CONCURRENTE - VERSIÓN SECUENCIAL (SEMANA 12)
+P4. PROYECTO DE PROGRAMACIÓN CONCURRENTE
 Sistemas Operativos 2 - Universitat de Barcelona
 Autores: Miguel Ángel Caballero García, Ferran Fuentes Coll
 ========================================================================
@@ -9,13 +9,15 @@ Autores: Miguel Ángel Caballero García, Ferran Fuentes Coll
 - secuencial.c                    : Punto de entrada de la versión secuencial.
 - implementaciones/secuencial/params_secuencial.* : Validación de argumentos y apertura de ficheros.
 - implementaciones/secuencial/fichero_datos_secuencial.* : Recorrido secuencial del fichero de medidas.
+- paralelo.c                      : Punto de entrada de la versión con hilos POSIX.
+- implementaciones/paralelo/      : Lectura por bloques, estado compartido y trabajadores con mutex.
+- implementaciones/paralelo/params_paralelo.* : Validación de H, N y argumentos de ejecución.
 - common/catalogo.*               : Carga del catálogo y estructura de resultados.
 - common/csv_functions.*          : Separación CSV y conversión estricta de campos.
 - common/fichero_datos.*           : Lectura y validación común de líneas y cabecera.
 - common/procesamiento_fila.*      : Análisis privado de filas y acumulación de resultados.
 - common/impresion_resultado.*     : Impresión TSV.
 - tests/                           : Pruebas unitarias de conversión, fechas, agregación y errores de lectura.
-- implementaciones/paralelo/       : Módulos específicos de la futura versión paralela.
 - implementaciones/prodcons/       : Módulos específicos de la futura versión productor-consumidor.
 - Makefile                         : Reglas de compilación y limpieza.
 
@@ -26,6 +28,7 @@ Desde el directorio `src/`, ejecutar alguno de los siguientes objetivos:
 - Compilación estándar con optimización (-O2):
   $ make
   (o bien: $ make all)
+  Genera los ejecutables `secuencial` y `paralelo`.
 
 - Compilación con símbolos de depuración para Valgrind (-O2 -g):
   $ make debug
@@ -42,6 +45,15 @@ de catálogo y la ruta al fichero de medidas CSV:
 
 Ejemplo de ejecución (asumiendo los datos en `../data/`):
   $ ./secuencial ../data/catalogo.csv ../data/XVPCA_small.csv
+
+La versión paralela recibe además el número de trabajadores H y el máximo de
+filas N que toma cada trabajador en una lectura protegida:
+
+  $ ./paralelo ../data/catalogo.csv ../data/XVPCA_small.csv H N
+
+Por ejemplo, cuatro trabajadores tomando bloques de cien filas:
+
+  $ ./paralelo ../data/catalogo.csv ../data/XVPCA_small.csv 4 100
 
 Para medir tiempos de ejecución sin mostrar la tabla por pantalla:
   $ /usr/bin/time -f "real=%e user=%U sys=%S" ./secuencial ../data/catalogo.csv ../data/XVPCA.csv > /dev/null

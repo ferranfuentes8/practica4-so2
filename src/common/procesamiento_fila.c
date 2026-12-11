@@ -122,7 +122,6 @@ void aplicar_fila_analizada(SensorStats *catalogo, const FilaAnalizada *fila) {
             strcpy(sensor->fecha_max, fila->fecha);
             sensor->hora_max = fila->hora_max;
         } else {
-            // Ante valores iguales, se conserva la fecha y la hora más tempranas.
             // Si el valor empata, conserva la fecha y la hora más tempranas, sin depender del orden de lectura.
             int cmp_min = strcmp(fila->fecha, sensor->fecha_min);
             if (fila->min_val < sensor->min_val ||
