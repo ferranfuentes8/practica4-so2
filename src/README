@@ -17,7 +17,7 @@ Autores: Miguel Ángel Caballero García, Ferran Fuentes Coll
 - common/fichero_datos.*           : Lectura y validación común de líneas y cabecera.
 - common/procesamiento_fila.*      : Análisis privado de filas y acumulación de resultados.
 - common/impresion_resultado.*     : Impresión TSV.
-- tests/                           : Pruebas unitarias de conversión, fechas, agregación y errores de lectura.
+- tests/                           : Pruebas unitarias e integración de conversión, fechas, lectura, agregación y paralelo.
 - implementaciones/prodcons/       : Módulos específicos de la futura versión productor-consumidor.
 - Makefile                         : Reglas de compilación y limpieza.
 
@@ -35,6 +35,11 @@ Desde el directorio `src/`, ejecutar alguno de los siguientes objetivos:
 
 - Limpieza de ejecutables, objetos y volcados de Callgrind:
   $ make clean
+
+- Ejecución de las pruebas unitarias y de integración:
+  $ make test
+  Comprueba las diez configuraciones H/N requeridas, errores de argumentos y entrada,
+  reserva concurrente de bloques y acumulación sincronizada de resultados.
 
 3. INSTRUCCIONES DE EJECUCIÓN
 -----------------------------

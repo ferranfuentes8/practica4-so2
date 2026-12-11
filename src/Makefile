@@ -14,9 +14,12 @@ PARALELO_SRCS = paralelo.c implementaciones/paralelo/estado_paralelo.c \
                 implementaciones/paralelo/params_paralelo.c $(COMMON_SRCS)
 
 # all construye las versiones independientes; debug recompila ambas con símbolos.
-.PHONY: all debug clean
+.PHONY: all debug test clean
 
 all: secuencial paralelo
+
+test: all
+	CC="$(CC)" sh tests/run_tests.sh
 
 secuencial: $(SECUENCIAL_SRCS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(OPTFLAGS) $(SECUENCIAL_SRCS) -o $@
