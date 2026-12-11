@@ -1,3 +1,6 @@
+/*
+ * Interfaz para validar e imprimir las estadísticas acumuladas por sensor.
+ */
 #ifndef IMPRESION_RESULTADO_H
 #define IMPRESION_RESULTADO_H
 

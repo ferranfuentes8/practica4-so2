@@ -1,3 +1,6 @@
+/*
+ * Define los datos privados que recibe cada hilo y su función de entrada POSIX.
+ */
 #ifndef PARALELO_WORKERS_H
 #define PARALELO_WORKERS_H
 

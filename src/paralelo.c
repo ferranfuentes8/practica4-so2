@@ -1,3 +1,8 @@
+/*
+ * Punto de entrada paralelo. Prepara el catálogo y el flujo de medidas,
+ * crea H trabajadores con buffers privados de N filas, los espera y publica
+ * resultados solo si todas las filas pudieron procesarse.
+ */
 #include <errno.h>
 #include <pthread.h>
 #include <stdio.h>

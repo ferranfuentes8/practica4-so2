@@ -1,3 +1,7 @@
+/*
+ * Comprueba que los resúmenes diarios se combinan sin depender del orden
+ * de llegada y que una fila enteramente ausente no inventa extremos.
+ */
 #include "../common/catalogo.h"
 #include "../common/csv_functions.h"
 #include "../common/procesamiento_fila.h"
@@ -6,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Genera una fila diaria, la analiza y combina su resumen con las estadísticas.
 static void procesar_dia(SensorStats *sensor, const char *fecha,
                          const char *horas[24], long num_linea) {
     char linea[MAX_LINEA];
@@ -29,6 +34,7 @@ static void procesar_dia(SensorStats *sensor, const char *fecha,
     aplicar_fila_analizada(sensor, &fila);
 }
 
+// Compara contadores y extremos que deben ser independientes del orden de entrada.
 static void comprobar_mismo_resultado(const SensorStats *a, const SensorStats *b) {
     assert(a->lineas == b->lineas);
     assert(a->presentes == b->presentes);
@@ -42,6 +48,7 @@ static void comprobar_mismo_resultado(const SensorStats *a, const SensorStats *b
 }
 
 int main(void) {
+    // Las mismas dos fechas se acumulan en ambos órdenes y deben producir iguales extremos.
     const char *dia_29[24] = {"2", "5", "-1"};
     const char *dia_28[24] = {"5", "2"};
     SensorStats primero = {.id = 0};

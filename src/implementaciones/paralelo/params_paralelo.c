@@ -1,3 +1,7 @@
+/*
+ * Comprueba los argumentos específicos de paralelo y valida que H y N
+ * puedan usarse para reservar las estructuras de trabajadores y bloques.
+ */
 #include "params_paralelo.h"
 #include "estado_paralelo.h"
 #include "paralelo_workers.h"

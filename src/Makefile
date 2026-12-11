@@ -6,12 +6,14 @@ DBGFLAGS = -O2 -g
 
 COMMON_SRCS = common/catalogo.c common/csv_functions.c common/fichero_datos.c \
               common/procesamiento_fila.c common/impresion_resultado.c
+# Cada ejecutable enlaza su punto de entrada y módulos propios con los comunes.
 SECUENCIAL_SRCS = secuencial.c implementaciones/secuencial/params_secuencial.c \
                   implementaciones/secuencial/fichero_datos_secuencial.c $(COMMON_SRCS)
 PARALELO_SRCS = paralelo.c implementaciones/paralelo/estado_paralelo.c \
                 implementaciones/paralelo/paralelo_workers.c \
                 implementaciones/paralelo/params_paralelo.c $(COMMON_SRCS)
 
+# all construye las versiones independientes; debug recompila ambas con símbolos.
 .PHONY: all debug clean
 
 all: secuencial paralelo

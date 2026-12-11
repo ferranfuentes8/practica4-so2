@@ -1,3 +1,7 @@
+/*
+ * Orquesta el recorrido secuencial del fichero de medidas usando el lector
+ * y el analizador compartidos; las estadísticas se actualizan fila a fila.
+ */
 #include "fichero_datos_secuencial.h"
 #include "fichero_datos.h"
 #include "procesamiento_fila.h"
@@ -11,7 +15,7 @@ bool procesar_fichero_datos_secuencial(FILE *fp, const char *nombre_fichero,
     char linea[MAX_LINEA];
     long num_linea = 1;
 
-    // El secuencial lee una fila, la analiza y aplica su resumen antes de continuar.
+    // Cada fila se lee, analiza y aplica antes de avanzar a la siguiente.
     while (true) {
         EstadoLecturaDatos estado = leer_linea_datos(
             fp, nombre_fichero, num_linea + 1, linea);

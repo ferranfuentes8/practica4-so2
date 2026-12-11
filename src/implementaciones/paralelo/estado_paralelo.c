@@ -1,3 +1,8 @@
+/*
+ * Implementa las operaciones sobre recursos compartidos. Cada operación
+ * adquiere y libera internamente su mutex para que los trabajadores no
+ * manipulen directamente la posición del fichero ni el catálogo compartido.
+ */
 #include "estado_paralelo.h"
 #include "fichero_datos.h"
 #include "procesamiento_fila.h"
@@ -46,6 +51,7 @@ bool leer_bloque_paralelo(EstadoParalelo *estado, FilaDatosParalela *bloque,
     }
 
     // Se mantiene el mutex durante todas las lecturas para asignar bloques contiguos.
+    // ultima_linea comienza en 1 porque la cabecera ya la consumió el hilo principal.
     bool correcto = true;
     *filas_leidas = 0;
     while (!estado->error && !estado->fin_lectura && *filas_leidas < capacidad) {
@@ -55,10 +61,12 @@ bool leer_bloque_paralelo(EstadoParalelo *estado, FilaDatosParalela *bloque,
             bloque[*filas_leidas].texto);
 
         if (lectura == LECTURA_FIN) {
+            // Conserva cualquier fila leída antes del EOF para que el bloque final sea parcial.
             estado->fin_lectura = true;
             break;
         }
         if (lectura == LECTURA_ERROR) {
+            // El error impide asignar más bloques y descarta este bloque incompleto.
             estado->error = true;
             correcto = false;
             break;

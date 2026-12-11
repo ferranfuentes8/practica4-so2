@@ -1,3 +1,7 @@
+/*
+ * Implementa el bucle de cada trabajador: obtiene bloques, analiza sus filas
+ * en memoria privada y delega la acumulación protegida al estado compartido.
+ */
 #include "paralelo_workers.h"
 #include "procesamiento_fila.h"
 

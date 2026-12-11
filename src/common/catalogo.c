@@ -1,3 +1,7 @@
+/*
+ * Carga el catálogo de sensores en memoria, valida sus filas y administra
+ * la memoria dinámica asociada a los metadatos de cada sensor.
+ */
 #include "catalogo.h"
 #include "csv_functions.h"
 #include <stdlib.h>
@@ -6,7 +10,7 @@
 
 #define COLS_CATALOGO 6
 
-// Lee y valida la cabecera del catálogo.
+// Consume y comprueba la cabecera fija de seis columnas del catálogo.
 static bool validar_cabecera_catalogo(FILE *fp, const char *nombre_fichero) {
     char linea[MAX_LINEA];
 
@@ -60,7 +64,8 @@ static bool validar_cabecera_catalogo(FILE *fp, const char *nombre_fichero) {
     return true;
 }
 
-// Valida una fila y reserva sus campos de texto; la última puede terminar en EOF sin '\n'.
+// Valida una fila, comprueba el ID consecutivo y copia los campos que conserva el catálogo.
+// La última fila puede acabar en EOF sin '\n'; las filas intermedias deben estar completas.
 static bool procesar_linea_catalogo(char *linea, bool tiene_salto, bool es_eof,
                                     const char *nombre_fichero, long num_linea,
                                     int id_esperado, SensorStats *sensor_destino) {
@@ -105,8 +110,10 @@ static bool procesar_linea_catalogo(char *linea, bool tiene_salto, bool es_eof,
     return true;
 }
 
+// Libera tanto las cadenas de las entradas como el array completo.
 void liberar_catalogo(SensorStats *catalogo, int k) {
     if (catalogo == NULL) return;
+    // Los tres textos de cada sensor se reservaron individualmente al cargar el catálogo.
     for (int i = 0; i < k; i++) {
         free(catalogo[i].codi_eoi);
         free(catalogo[i].magnitud);
@@ -115,11 +122,13 @@ void liberar_catalogo(SensorStats *catalogo, int k) {
     free(catalogo);
 }
 
+// Carga filas con IDs 0..K-1 y devuelve la cantidad de sensores mediante out_k.
 SensorStats *cargar_catalogo(FILE *fp, const char *nombre_fichero, int *out_k) {
     if (!validar_cabecera_catalogo(fp, nombre_fichero)) {
         return NULL;
     }
 
+    // El array crece por duplicación para no tener que conocer K de antemano.
     int capacidad = 64;
     int count = 0;
     SensorStats *catalogo = calloc(capacidad, sizeof(SensorStats));
@@ -162,6 +171,7 @@ SensorStats *cargar_catalogo(FILE *fp, const char *nombre_fichero, int *out_k) {
                 liberar_catalogo(catalogo, count);
                 return NULL;
             }
+            // Inicializa las entradas nuevas para poder liberar con seguridad una carga parcial.
             memset(tmp + capacidad, 0, (nueva_cap - capacidad) * sizeof(SensorStats));
             catalogo = tmp;
             capacidad = nueva_cap;
