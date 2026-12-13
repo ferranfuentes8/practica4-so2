@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/bin/sh
 # Compila y ejecuta las pruebas unitarias y de integración del directorio src.
 set -eu
@@ -40,51 +39,10 @@ $CC $flags $includes tests/test_paralelo_estado.c \
 "$tmpdir/test_rows"
 "$tmpdir/test_parallel_state"
 CC="$CC" sh tests/test_paralelo.sh
+
+# Pruebas de integración extremo a extremo con ficheros CSV en los 3 binarios:
+bash tests/test_integracion.sh "../secuencial"
+bash tests/test_integracion.sh "../paralelo 4 8"
+bash tests/test_integracion.sh "../prodcons 4 8 4"
+
 echo "Todas las pruebas unitarias y de integración han pasado."
-=======
-#!/bin/bash
-BIN="../secuencial"
-CAT="../../data/catalogo.csv"
-DATOS_OK="valid_solo_cabecera.csv"
-OK=0
-FAIL=0
-
-echo "=== PROVANT CASOS VÀLIDS ==="
-for f in valid_*.csv; do
-    $BIN "$CAT" "$f" > /dev/null 2>&1
-    if [ $? -eq 0 ]; then
-        echo "[PASS] $f"
-        ((OK++))
-    else
-        echo "[FAIL] $f (hauria d'haver retornat 0)"
-        ((FAIL++))
-    fi
-done
-
-echo -e "\n=== PROVANT CASOS D'ERROR EN DADES ==="
-for f in err_*.csv; do
-    [[ "$f" == err_cat_* ]] && continue
-    $BIN "$CAT" "$f" > /dev/null 2>&1
-    if [ $? -ne 0 ]; then
-        echo "[PASS] $f"
-        ((OK++))
-    else
-        echo "[FAIL] $f (hauria d'haver fallat!)"
-        ((FAIL++))
-    fi
-done
-
-echo -e "\n=== PROVANT CASOS D'ERROR EN CATÀLEG ==="
-for f in err_cat_*.csv; do
-    $BIN "$f" "$DATOS_OK" > /dev/null 2>&1
-    if [ $? -ne 0 ]; then
-        echo "[PASS] $f"
-        ((OK++))
-    else
-        echo "[FAIL] $f (hauria d'haver fallat!)"
-        ((FAIL++))
-    fi
-done
-
-echo -e "\nRESUM: $OK passats | $FAIL fallats"
->>>>>>> 1a14e96 (Anadir bateria de tests y validacion estricta de columnas CSV)
