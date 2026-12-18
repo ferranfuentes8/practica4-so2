@@ -12,13 +12,17 @@ Autores: Miguel Ángel Caballero García, Ferran Fuentes Coll
 - paralelo.c                      : Punto de entrada de la versión con hilos POSIX.
 - implementaciones/paralelo/      : Lectura por bloques, estado compartido y trabajadores con mutex.
 - implementaciones/paralelo/params_paralelo.* : Validación de H, N y argumentos de ejecución.
+- prodcons.c                      : Punto de entrada de la versión productor-consumidor.
+- implementaciones/prodcons/buffer_monitor.* : Monitor del búfer circular (mutex, not_full, not_empty).
+- implementaciones/prodcons/prodcons_workers.* : Hilos consumidores y acumulación de resultados.
+- implementaciones/prodcons/params_prodcons.* : Validación de H, N, B y argumentos de ejecución.
 - common/catalogo.*               : Carga del catálogo y estructura de resultados.
 - common/csv_functions.*          : Separación CSV y conversión estricta de campos.
 - common/fichero_datos.*           : Lectura y validación común de líneas y cabecera.
 - common/procesamiento_fila.*      : Análisis privado de filas y acumulación de resultados.
 - common/impresion_resultado.*     : Impresión TSV.
-- tests/                           : Pruebas unitarias e integración de conversión, fechas, lectura, agregación y paralelo.
-- implementaciones/prodcons/       : Módulos específicos de la futura versión productor-consumidor.
+- tests/                           : Pruebas unitarias e integración de conversión, fechas, lectura, agregación,
+                                    paralelo y productor-consumidor.
 - Makefile                         : Reglas de compilación y limpieza.
 
 2. INSTRUCCIONES DE COMPILACIÓN
@@ -28,7 +32,7 @@ Desde el directorio `src/`, ejecutar alguno de los siguientes objetivos:
 - Compilación estándar con optimización (-O2):
   $ make
   (o bien: $ make all)
-  Genera los ejecutables `secuencial` y `paralelo`.
+  Genera los ejecutables `secuencial`, `paralelo` y `prodcons`.
 
 - Compilación con símbolos de depuración para Valgrind (-O2 -g):
   $ make debug
@@ -39,7 +43,8 @@ Desde el directorio `src/`, ejecutar alguno de los siguientes objetivos:
 - Ejecución de las pruebas unitarias y de integración:
   $ make test
   Comprueba las diez configuraciones H/N requeridas, errores de argumentos y entrada,
-  reserva concurrente de bloques y acumulación sincronizada de resultados.
+  reserva concurrente de bloques y acumulación sincronizada de resultados, y ejecuta
+  los casos válidos y de error sobre `secuencial`, `paralelo` y `prodcons`.
 
 3. INSTRUCCIONES DE EJECUCIÓN
 -----------------------------
@@ -60,11 +65,20 @@ Por ejemplo, cuatro trabajadores tomando bloques de cien filas:
 
   $ ./paralelo ../data/catalogo.csv ../data/XVPCA_small.csv 4 100
 
+La versión productor-consumidor recibe H consumidores, el máximo de filas N por
+bloque y el número de bloques B del búfer circular:
+
+  $ ./prodcons ../data/catalogo.csv ../data/XVPCA_small.csv H N B
+
+Por ejemplo, la configuración utilizada en las mediciones finales:
+
+  $ ./prodcons ../data/catalogo.csv ../data/XVPCA_small.csv 4 100 4
+
 Para medir tiempos de ejecución sin mostrar la tabla por pantalla:
   $ /usr/bin/time -f "real=%e user=%U sys=%S" ./secuencial ../data/catalogo.csv ../data/XVPCA.csv > /dev/null
 
-4. ANÁLISIS CON VALGRIND (CALLGRIND Y MEMCHECK)
------------------------------------------------
+4. ANÁLISIS CON VALGRIND (CALLGRIND, MEMCHECK Y HELGRIND)
+---------------------------------------------------------
 Tras compilar con `make debug`:
 
 - Perfilado de instrucciones (Callgrind):
@@ -72,3 +86,6 @@ Tras compilar con `make debug`:
 
 - Comprobación de fugas y errores de memoria (Memcheck):
   $ valgrind --tool=memcheck --leak-check=full ./secuencial ../data/catalogo.csv ../data/XVPCA_small.csv > /dev/null
+
+- Detección de condiciones de carrera en la versión productor-consumidor (Helgrind):
+  $ valgrind --tool=helgrind ./prodcons ../data/catalogo.csv ../data/XVPCA_small.csv 4 100 1 > /dev/null
